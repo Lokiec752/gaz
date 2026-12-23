@@ -298,7 +298,7 @@ export async function updateInvoice(id: string, formData: FormData) {
       id,
       updateData,
       {
-        new: true,
+        returnDocument: "after",
         runValidators: true,
       }
     );
