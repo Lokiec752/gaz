@@ -1,6 +1,6 @@
 import { Card } from "@/components/Card";
 import { Chart } from "./Chart";
-import { getAllInvoices } from "../actions/invoice";
+import { getAllInvoices } from "@/lib/invoices";
 
 interface PlainInvoice {
   date: string;

@@ -2,7 +2,7 @@
 
 import { auth } from "@/auth";
 import { connectToDatabase } from "@/lib/mongodb";
-import { Invoice, InvoiceModel } from "@/models/Invoice";
+import { InvoiceModel } from "@/models/Invoice";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 
@@ -78,17 +78,6 @@ function calculate22ECharge(
   const total22E = totalInvoiceGross - total22HCharge;
 
   return parseFloat(total22E.toFixed(2));
-}
-
-export async function getTheLastInvoice(): Promise<Invoice | null> {
-  try {
-    await connectToDatabase();
-    const lastInvoice = await InvoiceModel.findOne().sort({ date: -1 }).exec();
-    return lastInvoice;
-  } catch (error) {
-    console.error("Error fetching the last invoice:", error);
-    return null;
-  }
 }
 
 async function getPreviousMeterReadings(
@@ -209,17 +198,13 @@ export async function createInvoice(formData: FormData) {
   redirect("/dashboard");
 }
 
-export async function getAllInvoices(): Promise<Invoice[]> {
-  await connectToDatabase();
-  return InvoiceModel.find().sort({ date: -1 }).exec();
-}
-
-export async function getInvoiceById(id: string): Promise<Invoice | null> {
-  await connectToDatabase();
-  return InvoiceModel.findById(id).exec();
-}
-
 export async function deleteInvoiceById(id: string): Promise<void> {
+  // Server actions are public endpoints, so hiding the button is not enough
+  const session = await auth();
+  if (!session?.user?.isAdmin) {
+    throw new Error("Unauthorized");
+  }
+
   await connectToDatabase();
   await InvoiceModel.findByIdAndDelete(id).exec();
 
@@ -298,7 +283,7 @@ export async function updateInvoice(id: string, formData: FormData) {
       id,
       updateData,
       {
-        new: true,
+        returnDocument: "after",
         runValidators: true,
       }
     );

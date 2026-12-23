@@ -1,6 +1,6 @@
 import { Card } from "@/components/Card";
 import { Button } from "@/components/Button";
-import { getAllInvoices, getInvoiceById } from "@/app/actions/invoice";
+import { getAllInvoices, getInvoiceById } from "@/lib/invoices";
 import { auth } from "@/auth";
 import { DeleteInvoiceButton } from "./DeleteInvoiceButton";
 import Link from "next/link";

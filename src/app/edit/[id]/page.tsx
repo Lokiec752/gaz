@@ -1,5 +1,6 @@
 import { InvoiceForm } from "@/components/InvoiceForm";
-import { getInvoiceById, updateInvoice } from "../../actions/invoice";
+import { getInvoiceById } from "@/lib/invoices";
+import { updateInvoice } from "../../actions/invoice";
 import { auth } from "@/auth";
 import { notFound, redirect } from "next/navigation";
 

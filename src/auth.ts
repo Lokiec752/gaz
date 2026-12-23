@@ -15,7 +15,7 @@ export const {
   ],
   callbacks: {
     jwt: async ({ token, user }) => {
-      if (user?.email === process.env.ADMIN_EMAIL) {
+      if (user?.email && user.email === process.env.ADMIN_EMAIL) {
         token.isAdmin = true;
       }
       return token;

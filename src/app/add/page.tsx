@@ -1,5 +1,6 @@
 import { InvoiceForm } from "@/components/InvoiceForm";
-import { createInvoice, getTheLastInvoice } from "../actions/invoice";
+import { getTheLastInvoice } from "@/lib/invoices";
+import { createInvoice } from "../actions/invoice";
 
 export default async function AddInvoicePage() {
   const lastInvoice = await getTheLastInvoice();

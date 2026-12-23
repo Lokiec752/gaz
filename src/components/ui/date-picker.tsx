@@ -56,7 +56,6 @@ export function DatePicker({
           mode="single"
           selected={date}
           onSelect={handleDateSelect}
-          initialFocus
           locale={pl}
         />
       </PopoverContent>
