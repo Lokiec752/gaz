@@ -38,6 +38,10 @@ export default async function EditInvoicePage({
     variableDistribution: invoice.variableDistribution,
     meterReading22E: invoice.meterReading22E,
     meterReading22H: invoice.meterReading22H,
+    residents: invoice.residents && {
+      house22E: invoice.residents.house22E,
+      house22H: invoice.residents.house22H,
+    },
   };
 
   // Create a bound action with the invoice ID
@@ -57,6 +61,7 @@ export default async function EditInvoicePage({
       initialVariableDistribution={invoiceData.variableDistribution}
       initialMeterReading22E={invoiceData.meterReading22E}
       initialMeterReading22H={invoiceData.meterReading22H}
+      initialResidents={invoiceData.residents}
       action={updateInvoiceWithId}
     />
   );

@@ -78,6 +78,26 @@ export default async function InvoiceDetailsPage({
               {invoice.meterReading22H} m³
             </strong>
           </p>
+          {invoice.residents && (
+            <>
+              <p className="flex justify-between items-center">
+                <span className="text-amber-700 font-medium">
+                  Mieszkańcy 22E
+                </span>
+                <strong className="text-amber-900">
+                  {invoice.residents.house22E}
+                </strong>
+              </p>
+              <p className="flex justify-between items-center">
+                <span className="text-amber-700 font-medium">
+                  Mieszkańcy 22H
+                </span>
+                <strong className="text-amber-900">
+                  {invoice.residents.house22H}
+                </strong>
+              </p>
+            </>
+          )}
         </div>
 
         <hr className="my-3 border-amber-200/50" />

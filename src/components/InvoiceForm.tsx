@@ -5,6 +5,7 @@ import { SectionTitle } from "@/components/SectionTitle";
 import { Input } from "@/components/Input";
 import { Button } from "@/components/Button";
 import { DatePicker } from "@/components/ui/date-picker";
+import type { Residents } from "@/models/Invoice";
 import { useState } from "react";
 
 function handleNumberInput(event: React.FormEvent<HTMLInputElement>) {
@@ -38,6 +39,8 @@ type InvoiceFormProps = {
   initialMeterReading22E?: number;
   initialMeterReading22H?: number;
   initialDate?: Date;
+  // Omit for older invoices that split the fixed fees 50/50
+  initialResidents?: Residents;
   action: (formData: FormData) => Promise<void>;
 };
 
@@ -51,6 +54,7 @@ export function InvoiceForm({
   initialMeterReading22E,
   initialMeterReading22H,
   initialDate,
+  initialResidents,
   action,
 }: InvoiceFormProps) {
   const [selectedDate, setSelectedDate] = useState<Date>(
@@ -194,6 +198,52 @@ export function InvoiceForm({
             />
           </div>
         </Card>
+
+        {initialResidents && (
+          <Card className="space-y-4">
+            <SectionTitle>Liczba mieszkańców</SectionTitle>
+            <p className="text-sm text-amber-700">
+              Według liczby osób dzielone są opłaty stałe (abonament i
+              dystrybucja stała).
+            </p>
+            <div className="space-y-2">
+              <label
+                htmlFor="residents22E"
+                className="block text-sm font-bold text-amber-600"
+              >
+                Dom 22E
+              </label>
+              <Input
+                id="residents22E"
+                name="residents22E"
+                type="number"
+                inputMode="numeric"
+                min={1}
+                step={1}
+                required
+                defaultValue={initialResidents.house22E}
+              />
+            </div>
+            <div className="space-y-2">
+              <label
+                htmlFor="residents22H"
+                className="block text-sm font-bold text-amber-600"
+              >
+                Dom 22H
+              </label>
+              <Input
+                id="residents22H"
+                name="residents22H"
+                type="number"
+                inputMode="numeric"
+                min={1}
+                step={1}
+                required
+                defaultValue={initialResidents.house22H}
+              />
+            </div>
+          </Card>
+        )}
 
         <Button variant="primary" type="submit" className="font-bold">
           {submitButtonText}

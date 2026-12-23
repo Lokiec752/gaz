@@ -5,6 +5,12 @@ type Charges = {
   house22H: number;
 };
 
+// Number of people living in each house, used to split the fixed fees
+export type Residents = {
+  house22E: number;
+  house22H: number;
+};
+
 export type Invoice = {
   id: string; // Mongoose virtual for _id
   userEmail: string;
@@ -17,9 +23,19 @@ export type Invoice = {
   meterReading22H: number;
   total: number;
   charges: Charges;
+  residents?: Residents; // Missing on older invoices, which split fixed fees 50/50
   createdAt: Date;
   updatedAt: Date;
 };
+
+// A subschema (not a nested path) so that it stays undefined on older invoices
+const ResidentsSchema = new Schema<Residents>(
+  {
+    house22E: { type: Number, required: true, min: 1 },
+    house22H: { type: Number, required: true, min: 1 },
+  },
+  { _id: false }
+);
 
 const InvoiceSchema = new Schema<Invoice>(
   {
@@ -36,6 +52,7 @@ const InvoiceSchema = new Schema<Invoice>(
       house22E: { type: Number, required: true, min: 0 },
       house22H: { type: Number, required: true, min: 0 },
     },
+    residents: { type: ResidentsSchema, required: false },
   },
   {
     timestamps: true,

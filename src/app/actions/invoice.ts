@@ -2,7 +2,7 @@
 
 import { auth } from "@/auth";
 import { connectToDatabase } from "@/lib/mongodb";
-import { InvoiceModel } from "@/models/Invoice";
+import { InvoiceModel, type Residents } from "@/models/Invoice";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 
@@ -36,12 +36,22 @@ function invoiceToGross(
   };
 }
 
+// Share of the fixed fees paid by 22H, by number of people in each house.
+// Invoices from before residents were tracked keep the original 50/50 split.
+function getFixedShare22H(residents?: Residents): number {
+  if (!residents) return 0.5;
+  return residents.house22H / (residents.house22E + residents.house22H);
+}
+
 function calculate22HCharge(
   data: Omit<CreateInvoiceData, "userEmail" | "date">,
-  previousMeterReadings: { meterReading22E: number; meterReading22H: number }
+  previousMeterReadings: { meterReading22E: number; meterReading22H: number },
+  residents?: Residents
 ): number {
   const { gasFuel, subscription, fixedDistribution, variableDistribution } =
     invoiceToGross(data);
+
+  const fixedShare22H = getFixedShare22H(residents);
 
   // Calculate actual usage differences
   const usage22H = data.meterReading22H - previousMeterReadings.meterReading22H;
@@ -50,16 +60,16 @@ function calculate22HCharge(
   // Safety check: prevent division by zero or negative usage
   if (usage22E <= 0) {
     console.warn("Invalid usage22E:", usage22E, "Using fallback calculation");
-    // Fallback: split evenly if no valid usage data
+    // Fallback: split everything like the fixed fees if no valid usage data
     const totalInvoiceGross =
       gasFuel + subscription + fixedDistribution + variableDistribution;
-    return parseFloat((totalInvoiceGross / 2).toFixed(2));
+    return parseFloat((totalInvoiceGross * fixedShare22H).toFixed(2));
   }
 
   const usageRatio = usage22H / usage22E;
 
   const usedGasFuel = gasFuel * usageRatio;
-  const fixedTaxes = (subscription + fixedDistribution) / 2; // Half of fixed taxes
+  const fixedTaxes = (subscription + fixedDistribution) * fixedShare22H;
   const variableTaxes = variableDistribution * usageRatio;
 
   const total22H = usedGasFuel + fixedTaxes + variableTaxes;
@@ -122,6 +132,19 @@ function parseFloatLocale(value: string | null): number {
   return Number(normalizedValue) || 0;
 }
 
+function parseResidents(formData: FormData): Residents {
+  const residents = {
+    house22E: Number(formData.get("residents22E")),
+    house22H: Number(formData.get("residents22H")),
+  };
+  for (const count of Object.values(residents)) {
+    if (!Number.isInteger(count) || count < 1) {
+      throw new Error("Number of residents must be a whole number, at least 1");
+    }
+  }
+  return residents;
+}
+
 export async function createInvoice(formData: FormData) {
   try {
     // Get user session
@@ -149,6 +172,8 @@ export async function createInvoice(formData: FormData) {
       ),
     };
 
+    const residents = parseResidents(formData);
+
     // Connect to database first (needed for getting previous readings)
     await connectToDatabase();
 
@@ -158,7 +183,11 @@ export async function createInvoice(formData: FormData) {
     );
 
     // Calculate charges using your business logic with previous readings
-    const charge22H = calculate22HCharge(formDataParsed, previousMeterReadings);
+    const charge22H = calculate22HCharge(
+      formDataParsed,
+      previousMeterReadings,
+      residents
+    );
     const charge22E = calculate22ECharge(formDataParsed, charge22H);
 
     // Calculate total from gross amounts
@@ -176,6 +205,7 @@ export async function createInvoice(formData: FormData) {
         house22E: charge22E,
         house22H: charge22H,
       },
+      residents,
     };
 
     // Create and save invoice
@@ -254,13 +284,22 @@ export async function updateInvoice(id: string, formData: FormData) {
       throw new Error("Unauthorized - You can only edit your own invoices");
     }
 
+    // Older invoices have no residents: keep their original 50/50 split
+    const residents = existingInvoice.residents
+      ? parseResidents(formData)
+      : undefined;
+
     // Get previous meter readings (excluding the current invoice being updated)
     const previousMeterReadings = await getPreviousMeterReadings(
       formDataParsed.date
     );
 
     // Calculate charges using your business logic with previous readings
-    const charge22H = calculate22HCharge(formDataParsed, previousMeterReadings);
+    const charge22H = calculate22HCharge(
+      formDataParsed,
+      previousMeterReadings,
+      residents
+    );
     const charge22E = calculate22ECharge(formDataParsed, charge22H);
 
     // Calculate total from gross amounts
@@ -277,6 +316,7 @@ export async function updateInvoice(id: string, formData: FormData) {
         house22E: charge22E,
         house22H: charge22H,
       },
+      ...(residents && { residents }),
     };
     // Update the invoice
     const updatedInvoice = await InvoiceModel.findByIdAndUpdate(
