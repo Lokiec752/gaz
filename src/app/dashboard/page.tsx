@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { InvoiceOverview } from "@/components/InvoiceOverview";
-import { getTheLastInvoice } from "../actions/invoice";
+import { getTheLastInvoice } from "@/lib/invoices";
 import { Button } from "@/components/Button";
 
 export default async function DashboardPage() {

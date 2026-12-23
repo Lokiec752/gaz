@@ -6,7 +6,14 @@ export default auth((req) => {
   const isLoggedIn = !!req.auth;
 
   // Define protected routes
-  const protectedRoutes = ["/dashboard", "/add", "/history", "/invoice"];
+  const protectedRoutes = [
+    "/dashboard",
+    "/add",
+    "/edit",
+    "/history",
+    "/invoice",
+    "/chart",
+  ];
   const isProtectedRoute = protectedRoutes.some((route) =>
     nextUrl.pathname.startsWith(route)
   );

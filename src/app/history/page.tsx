@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getAllInvoices } from "../actions/invoice";
+import { getAllInvoices } from "@/lib/invoices";
 import { InvoiceOverview } from "@/components/InvoiceOverview";
 
 export default async function History() {
